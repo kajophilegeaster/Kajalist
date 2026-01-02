@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import TodoItem from "./TodoItem";
-import { Construction } from "lucide-react";
+import { Construction, Info, X } from "lucide-react";
 
 type Priority = "Urgente" | "moyenne" | "basse";
 
@@ -15,6 +15,7 @@ function App() {
    const [priority, setPriority] = useState<Priority>("moyenne");
    const [filter, setFilter] = useState<Priority | "Tous">("Tous");
    const [selectedTodos, setSelectedTodos] = useState<Set<number>>(new Set());
+   const [showInfo, setShowInfo] = useState(false); // État pour modal Info
 
    const [todos, setTodos] = useState<Todo[]>(() => {
       const saved = localStorage.getItem("todos");
@@ -68,7 +69,7 @@ function App() {
 
    const stats = useMemo(() => {
       return {
-         urgente: todos.filter((t) => t.priority === "Urgente").length,
+         Urgente: todos.filter((t) => t.priority === "Urgente").length,
          moyenne: todos.filter((t) => t.priority === "moyenne").length,
          basse: todos.filter((t) => t.priority === "basse").length,
          total: todos.length,
@@ -76,10 +77,18 @@ function App() {
    }, [todos]);
 
    return (
-      <div className="min-h-screen flex flex-col items-center bg-base-200 p-6">
-         <h1 className="text-4xl font-bold text-primary mb-6 underline">Kajalist</h1>
+      <div className="min-h-screen flex flex-col items-center bg-base-200 p-6 relative">
+         <nav className="flex flex-wrap justify-between text-sm w-full max-w-1xl mb-6">
+            <h1 className="text-4xl font-bold text-primary mb-5 underline">Kajalist</h1>
+            {/* Bouton Info */}
+            <button onClick={() => setShowInfo(true)}
+               className="btn btn-outline btn-info relative top-4 right-4 flex items-center gap-2">
+               <Info className="w-5 h-5" /> Info
+            </button>
+         </nav>
+         <div className="w-full max-w-3xl bg-base-100 p-6 rounded-2xl shadow-xl space-y-5 relative">
 
-         <div className="w-full max-w-3xl bg-base-100 p-6 rounded-2xl shadow-xl space-y-5">
+
 
             {/* ➕ Ajout de tâche */}
             <div className="flex flex-col md:flex-row gap-3">
@@ -113,14 +122,9 @@ function App() {
                      <button
                         key={f}
                         onClick={() => setFilter(f)}
-                        className={`btn btn-soft ${filter === f ? "btn-primary" : ""
-                           }`}
+                        className={`btn btn-soft ${filter === f ? "btn-primary" : ""}`}
                      >
-                        {f} (
-                        {f === "Tous"
-                           ? stats.total
-                           : stats[f as keyof typeof stats]}
-                        )
+                        {f} ({f === "Tous" ? stats.total : stats[f as keyof typeof stats]})
                      </button>
                   ))}
                </div>
@@ -155,11 +159,38 @@ function App() {
                </div>
             )}
          </div>
-         <footer className="mt-8 text-center text-sm text-base-content/50">
-            <div >
+
+         {/* Modal Info */}
+         {showInfo && (
+            <div
+               className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
+               onClick={() => setShowInfo(false)} // clique sur le fond pour fermer
+            >
+               <div
+                  className="bg-base-100 p-6 rounded-2xl shadow-xl w-11/12 max-w-md relative"
+                  onClick={(e) => e.stopPropagation()} // empêche la fermeture si on clique dedans
+               >
+                  <h2 className="text-2xl font-bold mb-4 fs-10">À propos de Kajalist</h2>
+                  <p className="mb-4">
+                     Kajalist est une application de gestion de tâches simple et efficace.
+                     Vous pouvez ajouter vos tâches avec différents niveaux de priorité,
+                     filtrer vos tâches, et marquer plusieurs tâches comme terminées à la fois.
+                  </p>
+                  <button
+                     onClick={() => setShowInfo(false)}
+                     className="btn btn-sm btn-circle btn-ghost absolute top-3 right-3"
+                  >
+                     <X className="w-5 h-5" />
+                  </button>
+
+               </div>
+            </div>
+         )}
+
+         <footer className="mt-8 text-center text- text-base-content/50">
+            <div>
                <p>Copyright © 2025 - All right reserved by Kajalist</p>
             </div>
-
          </footer>
       </div>
    );
